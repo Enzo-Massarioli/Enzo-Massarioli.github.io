@@ -1,6 +1,19 @@
 'use strict';
 
 const galleries = {
+  academia: {title:'Elo Fit · Academia',images:[
+    {src:'assets/elo-painel.webp',alt:'Painel do Elo Fit com perfil fictício Atleta Demo',caption:'Visão geral · Interface real executada com perfil e registros fictícios.'},
+    {src:'assets/elo-treinos.webp',alt:'Planejamento de treino demonstrativo no Elo Fit',caption:'Treinos · Organização de exercícios e registro de séries. Conteúdo demonstrativo.'},
+    {src:'assets/elo-dieta.webp',alt:'Área de alimentação do Elo Fit sem registros pessoais',caption:'Alimentação · Planejamento e diário por data, em ambiente isolado de demonstração.'},
+  ]},
+  casamento:{title:'Planejador de casamento',images:[
+    {src:'assets/casamento-painel.webp',alt:'Visão geral genérica do planejador de casamento, sem nomes ou fotos',caption:'Visão geral · Interface anônima, sem nomes, fotos ou informações reais do evento.'},
+    {src:'assets/casamento-enxoval.webp',alt:'Área de enxoval vazia, sem registros pessoais',caption:'Enxoval · Estrutura de organização apresentada sem compras, valores ou dados reais.'},
+    {src:'assets/casamento-checklist.webp',alt:'Checklist vazio dos preparativos do casamento',caption:'Checklist · Interface de tarefas em ambiente de demonstração, sem dados pessoais.'},
+  ]},
+  livros:{title:'Casa Entrelinhas · Livros, HQs e mangás',images:[
+    {src:'assets/livros.webp',alt:'Página inicial da plataforma Casa Entrelinhas',caption:'Página inicial · Identidade, navegação e apresentação da plataforma de leitura. Sem dados de usuários.'},
+  ]},
   dls: { title: 'DLS Suite', images: [
     {src:'assets/dls-ponto.webp',alt:'Interface de leitura e revisão de cartões de ponto',caption:'DLS Ponto · Interface web para importação, ajuste e conferência de marcações.'},
     {src:'assets/dls-finance.webp',alt:'DLS Finance com ficha financeira fictícia e revisão de rubricas',caption:'DLS Finance · Extração e conferência demonstradas com documento fictício.'},
@@ -63,3 +76,30 @@ previous.addEventListener('click',()=>{if(activeIndex>0){activeIndex--;renderIma
 next.addEventListener('click',()=>{if(activeIndex<galleries[activeGallery].images.length-1){activeIndex++;renderImage();}});
 dialog.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'&&!previous.disabled){activeIndex--;renderImage();}if(event.key==='ArrowRight'&&!next.disabled){activeIndex++;renderImage();}});
 document.getElementById('year').textContent=String(new Date().getFullYear());
+
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const revealTargets=document.querySelectorAll('.section-heading,.service,.project,.brand-project,.social-piece,.social-bottom,.about-grid,.contact-inner');
+if('IntersectionObserver' in window&&!reduceMotion.matches){
+  document.documentElement.classList.add('motion-ready');
+  const revealObserver=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');revealObserver.unobserve(entry.target);}});
+  },{threshold:0.08,rootMargin:'0px 0px -25px 0px'});
+  revealTargets.forEach((element,index)=>{element.classList.add('reveal');if(element.matches('.service,.social-piece'))element.style.setProperty('--reveal-delay',`${index%3*70}ms`);revealObserver.observe(element);});
+}
+
+const headerLinks=[...document.querySelectorAll('.site-header nav a')];
+if('IntersectionObserver' in window){
+  const navigationObserver=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{if(entry.isIntersecting){headerLinks.forEach(link=>{if(link.hash===`#${entry.target.id}`)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});}});
+  },{rootMargin:'-20% 0px -65% 0px',threshold:0});
+  document.querySelectorAll('#servicos,#projetos,#sobre,#contato').forEach(section=>navigationObserver.observe(section));
+}
+
+let progressFrame;
+function updateScrollProgress(){
+  if(progressFrame)return;
+  progressFrame=requestAnimationFrame(()=>{const distance=document.documentElement.scrollHeight-innerHeight;document.documentElement.style.setProperty('--reading-progress',String(distance>0?Math.min(1,scrollY/distance):0));progressFrame=undefined;});
+}
+window.addEventListener('scroll',updateScrollProgress,{passive:true});
+window.addEventListener('resize',updateScrollProgress);
+updateScrollProgress();
